@@ -32,7 +32,7 @@ The menu bar shows today's date (`dim. 29`). Click it to open a month calendar i
 
 Grab `MiniCal.zip` from the [latest release](https://github.com/alexandreeberhardt/minical/releases/latest), unzip it and move `MiniCal.app` to `/Applications`.
 
-The app is not notarized, so macOS blocks it the first time. Open System Settings › Privacy & Security and click Open Anyway, or run:
+The app is not notarized, so macOS blocks it the first time with "Apple could not verify MiniCal". Click Done, then open System Settings › Privacy & Security and click Open Anyway. Or run:
 
 ```sh
 xattr -dr com.apple.quarantine /Applications/MiniCal.app
