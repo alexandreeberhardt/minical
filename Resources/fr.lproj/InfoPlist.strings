@@ -1,0 +1,3 @@
+/* French text of the permission prompt. */
+
+"NSCalendarsFullAccessUsageDescription" = "MiniCal affiche vos événements sous le calendrier. Ils ne quittent jamais votre Mac.";

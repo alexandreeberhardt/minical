@@ -6,6 +6,8 @@ struct DayMark: View {
     var isToday = false
     var isSelected = false
     var isDimmed = false
+    // The color of the first event's calendar, when the day has events.
+    var eventColor: Color?
     let todayStyle: DayMarkStyle
     let selectionStyle: DayMarkStyle
     let accent: Color
@@ -30,6 +32,14 @@ struct DayMark: View {
             .background {
                 if let style = backgroundStyle {
                     shape(for: style, lineWidth: 1.5)
+                }
+            }
+            .overlay(alignment: .bottom) {
+                if let eventColor {
+                    Circle()
+                        .fill(backgroundStyle == .filled ? Color.white : eventColor.opacity(isDimmed ? 0.5 : 1))
+                        .frame(width: 4, height: 4)
+                        .padding(.bottom, cell * 0.12)
                 }
             }
             .overlay {

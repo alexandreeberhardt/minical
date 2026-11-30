@@ -16,6 +16,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             return nil
         }
         // Opening a moment after launch goes through the same path as the right-click menu.
+        Task { await EventStore.shared.requestAccessIfNeeded() }
         if CommandLine.arguments.contains("--settings") {
             DispatchQueue.main.asyncAfter(deadline: .now() + 1) { [weak self] in
                 self?.openSettings()

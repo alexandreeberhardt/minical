@@ -14,6 +14,7 @@ enum PrefKey {
     static let selectionStyle = "selectionStyle"
     static let font = "font"
     static let calendarLanguage = "calendarLanguage"
+    static let showEvents = "showEvents"
     static let didSetUpLoginItem = "didSetUpLoginItem"
 }
 

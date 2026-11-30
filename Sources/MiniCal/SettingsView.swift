@@ -12,7 +12,9 @@ struct SettingsView: View {
     @AppStorage(PrefKey.selectionStyle) private var selectionStyle = DayMarkStyle.ring
     @AppStorage(PrefKey.font) private var font = FontChoice.standard
     @AppStorage(PrefKey.calendarLanguage) private var language = CalendarLanguage.system
+    @AppStorage(PrefKey.showEvents) private var showEvents = false
 
+    @ObservedObject private var eventStore = EventStore.shared
     @State private var launchAtLogin = SMAppService.mainApp.status == .enabled
 
     var body: some View {
@@ -69,6 +71,25 @@ struct SettingsView: View {
                     }
                     .pickerStyle(.segmented)
                     Toggle("Week numbers", isOn: $showWeekNumbers)
+                }
+
+                Section("Events") {
+                    Toggle("Show calendar events", isOn: $showEvents)
+                        .onChange(of: showEvents) {
+                            if showEvents && !eventStore.hasAccess {
+                                Task {
+                                    if !(await eventStore.requestAccess()) { showEvents = false }
+                                }
+                            }
+                        }
+                    if eventStore.wasDenied {
+                        Text("MiniCal can't read your calendars. Allow it in System Settings › Privacy & Security › Calendars.")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                        Button("Open System Settings") {
+                            EventStore.openPrivacySettings()
+                        }
+                    }
                 }
 
                 Section("General") {

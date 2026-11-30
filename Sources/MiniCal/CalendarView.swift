@@ -1,3 +1,4 @@
+import EventKit
 import SwiftUI
 
 struct CalendarView: View {
@@ -14,6 +15,9 @@ struct CalendarView: View {
     @AppStorage(PrefKey.selectionStyle) private var selectionStyle = DayMarkStyle.ring
     @AppStorage(PrefKey.font) private var font = FontChoice.standard
     @AppStorage(PrefKey.calendarLanguage) private var language = CalendarLanguage.system
+    @AppStorage(PrefKey.showEvents) private var showEvents = false
+
+    @ObservedObject private var eventStore = EventStore.shared
 
     @State private var shownMonth = Date()
     @State private var selectedDay: Date?
@@ -41,6 +45,15 @@ struct CalendarView: View {
         return Array(repeating: GridItem(.fixed(size.cell), spacing: 4), count: count)
     }
 
+    private var gridWidth: CGFloat {
+        let count = CGFloat(columns.count)
+        return count * size.cell + (count - 1) * 4
+    }
+
+    private var eventsShown: Bool {
+        showEvents && eventStore.hasAccess
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             header
@@ -62,6 +75,15 @@ struct CalendarView: View {
                     }
                 }
             }
+            if eventsShown {
+                EventList(
+                    events: eventStore.events(on: selectedDay ?? today, calendar: calendar),
+                    locale: language.locale,
+                    fontSize: size.dayFont
+                )
+                .frame(width: gridWidth, alignment: .leading)
+                .padding(.horizontal, 4)
+            }
         }
         .padding(12)
         .fontDesign(font.design)
@@ -69,6 +91,9 @@ struct CalendarView: View {
         .background { panelBackground }
         .onChange(of: today) {
             shownMonth = today
+        }
+        .task(id: EventRequest(month: shownMonth, enabled: eventsShown, firstWeekday: firstWeekday)) {
+            loadEvents()
         }
     }
 
@@ -119,6 +144,7 @@ struct CalendarView: View {
                 isToday: calendar.isDate(day, inSameDayAs: today),
                 isSelected: selectedDay.map { calendar.isDate(day, inSameDayAs: $0) } ?? false,
                 isDimmed: !calendar.isDate(day, equalTo: shownMonth, toGranularity: .month),
+                eventColor: eventColor(on: day),
                 todayStyle: todayStyle,
                 selectionStyle: selectionStyle,
                 accent: accent,
@@ -161,6 +187,17 @@ struct CalendarView: View {
         return title.prefix(1).uppercased(with: language.locale) + title.dropFirst()
     }
 
+    private func eventColor(on day: Date) -> Color? {
+        guard eventsShown, let event = eventStore.events(on: day, calendar: calendar).first else { return nil }
+        return Color(nsColor: event.calendar.color)
+    }
+
+    private func loadEvents() {
+        guard eventsShown, let start = weeksToShow().first,
+              let end = calendar.date(byAdding: .day, value: 42, to: start) else { return }
+        eventStore.load(DateInterval(start: start, end: end))
+    }
+
     private func goToToday() {
         shownMonth = today
         selectedDay = nil
@@ -184,5 +221,58 @@ struct CalendarView: View {
         let offsetToThursday = (5 - calendar.firstWeekday + 7) % 7
         let thursday = calendar.date(byAdding: .day, value: offsetToThursday, to: weekStart)!
         return Calendar(identifier: .iso8601).component(.weekOfYear, from: thursday)
+    }
+}
+
+// What the loaded events depend on; a change reloads them.
+private struct EventRequest: Equatable {
+    let month: Date
+    let enabled: Bool
+    let firstWeekday: Int
+}
+
+// The events of one day under the grid: all-day events first, then by start time.
+private struct EventList: View {
+    let events: [EKEvent]
+    let locale: Locale
+    let fontSize: CGFloat
+
+    private let maxRows = 5
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 5) {
+            Divider()
+            if events.isEmpty {
+                Text("No events")
+                    .foregroundStyle(.secondary)
+            }
+            ForEach(events.prefix(maxRows), id: \.calendarItemIdentifier) { event in
+                row(for: event)
+            }
+            if events.count > maxRows {
+                Text(String(localized: "\(events.count - maxRows) more"))
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .font(.system(size: fontSize - 1))
+    }
+
+    private func row(for event: EKEvent) -> some View {
+        HStack(spacing: 6) {
+            Circle()
+                .fill(Color(nsColor: event.calendar.color))
+                .frame(width: 6, height: 6)
+            Text(time(of: event))
+                .foregroundStyle(.secondary)
+                .monospacedDigit()
+            Text(event.title ?? "")
+                .lineLimit(1)
+                .truncationMode(.tail)
+        }
+    }
+
+    private func time(of event: EKEvent) -> String {
+        if event.isAllDay { return String(localized: "All day") }
+        return event.startDate.formatted(Date.FormatStyle(date: .omitted, time: .shortened).locale(locale))
     }
 }

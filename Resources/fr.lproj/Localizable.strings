@@ -45,3 +45,10 @@
 "Yellow" = "Jaune";
 "Calendar language" = "Langue du calendrier";
 "System" = "Système";
+"Events" = "Événements";
+"Show calendar events" = "Afficher les événements du calendrier";
+"No events" = "Aucun événement";
+"All day" = "Toute la journée";
+"%lld more" = "%lld de plus";
+"MiniCal can't read your calendars. Allow it in System Settings › Privacy & Security › Calendars." = "MiniCal n'a pas accès à vos calendriers. Autorisez-le dans Réglages Système › Confidentialité et sécurité › Calendriers.";
+"Open System Settings" = "Ouvrir Réglages Système";
