@@ -10,28 +10,30 @@ final class Today: ObservableObject {
             Task { @MainActor in self?.date = Date() }
         }
     }
-
-    var shortLabel: String {
-        let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "fr_FR")
-        formatter.dateFormat = "EEE d"
-        return formatter.string(from: date)
-    }
 }
 
 @main
 struct MiniCalApp: App {
+    @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @StateObject private var today = Today()
+    @AppStorage(PrefKey.menuLabel) private var menuLabel = MenuLabelStyle.weekdayDay
+    @AppStorage(PrefKey.customFormat) private var customFormat = "EEE d MMM"
+    @AppStorage(PrefKey.calendarLanguage) private var language = CalendarLanguage.system
 
     init() {
-        try? SMAppService.mainApp.register()
+        // Launch at login is turned on once; after that the settings toggle decides.
+        let defaults = UserDefaults.standard
+        if !defaults.bool(forKey: PrefKey.didSetUpLoginItem) {
+            try? SMAppService.mainApp.register()
+            defaults.set(true, forKey: PrefKey.didSetUpLoginItem)
+        }
     }
 
     var body: some Scene {
         MenuBarExtra {
             CalendarView(today: today.date)
         } label: {
-            Text(today.shortLabel)
+            MenuBarLabel(style: menuLabel, customFormat: customFormat, date: today.date, language: language)
         }
         .menuBarExtraStyle(.window)
     }
