@@ -7,7 +7,7 @@ The menu bar shows today's date (`dim. 29`). Click it to open a month calendar i
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/screenshot-dark.png">
-    <img src="docs/screenshot-light.png" alt="MiniCal panel showing November 2026, today filled in blue and a selected day ringed" width="308">
+    <img src="docs/screenshot-light.png" alt="MiniCal panel open under its menu bar item, showing November 2026" width="600">
   </picture>
 </p>
 
