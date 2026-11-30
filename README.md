@@ -19,6 +19,7 @@ The menu bar shows today's date (`dim. 29`). Click it to open a month calendar i
 - Follows light and dark mode.
 - Settings window with a live preview of the panel and the menu bar.
 - Interface in English or French, following the system language.
+- Optional: events from the macOS calendars, with a dot under each busy day and the list of the selected day under the grid. Off by default; macOS asks for calendar access only when you turn it on.
 - Updates itself at midnight.
 - No Dock icon, no window: it lives only in the menu bar.
 - Registers itself as a login item on first launch.
@@ -68,6 +69,7 @@ Everything below changes in the settings window and shows up immediately in its 
 - Size, transparency (glass, frosted, opaque) and font (SF Pro, rounded, monospaced).
 - First day of the week and week numbers.
 - Calendar language: the system one, or English, French, Spanish, German, Italian or Portuguese.
+- Calendar events.
 - Launch at login.
 
 Run `open MiniCal.app --args --settings` to open the settings window at launch.
@@ -80,6 +82,7 @@ Sources/MiniCal/AppDelegate.swift   right-click menu and settings window
 Sources/MiniCal/CalendarView.swift  month grid
 Sources/MiniCal/SettingsView.swift  settings with live preview
 Sources/MiniCal/Preferences.swift   setting keys, options and presets
+Sources/MiniCal/EventStore.swift    reads events once calendar access is granted
 Sources/MiniCal/MenuBarLabel.swift  text or icon shown in the menu bar
 Resources/*.lproj                   interface translations
 build.sh                            builds build/MiniCal.app
