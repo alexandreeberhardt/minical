@@ -1,0 +1,13 @@
+# Swift Package Manager
+.build/
+.swiftpm/
+Package.resolved
+
+# App bundle produced by build.sh
+build/
+
+# Local design notes
+design/
+
+# macOS
+.DS_Store
