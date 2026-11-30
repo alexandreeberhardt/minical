@@ -4,6 +4,13 @@ A tiny calendar for the macOS menu bar.
 
 The menu bar shows today's date (`dim. 29`). Click it to open a month calendar in the standard system panel, with the same translucent material as Control Center.
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/screenshot-dark.png">
+    <img src="docs/screenshot-light.png" alt="MiniCal panel showing November 2026, today filled in blue and a selected day ringed" width="308">
+  </picture>
+</p>
+
 ## Features
 
 - Month grid of six weeks, starting on Monday, with days from adjacent months greyed out.
@@ -42,3 +49,7 @@ Sources/MiniCal/MiniCalApp.swift    menu bar item, date label, login item
 Sources/MiniCal/CalendarView.swift  month grid
 build.sh                            builds build/MiniCal.app
 ```
+
+## License
+
+[MIT](LICENSE)
